@@ -1,34 +1,34 @@
 CREATE TABLE IF NOT EXISTS "conversations" (
-	"id" text PRIMARY KEY NOT NULL,
-	"title" text,
-	"createdAt" timestamp DEFAULT now() NOT NULL,
-	"updatedAt" timestamp DEFAULT now() NOT NULL
+    "id" text PRIMARY KEY NOT NULL,
+    "title" text,
+    "createdAt" timestamp DEFAULT now() NOT NULL,
+    "updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "messages" (
-	"id" text PRIMARY KEY NOT NULL,
-	"conversationId" text NOT NULL,
-	"role" text NOT NULL,
-	"content" text NOT NULL,
-	"toolCallId" text,
-	"toolName" text,
-	"createdAt" timestamp DEFAULT now() NOT NULL
+    "id" text PRIMARY KEY NOT NULL,
+    "conversationId" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "toolCallId" text,
+    "toolName" text,
+    "createdAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "embeddings" (
-	"id" text PRIMARY KEY NOT NULL,
-	"resourceId" text NOT NULL,
-	"content" text NOT NULL,
-	"embedding" vector(1536),
-	"createdAt" timestamp DEFAULT now() NOT NULL,
-	"updatedAt" timestamp DEFAULT now() NOT NULL
+    "id" text PRIMARY KEY NOT NULL,
+    "resourceId" text NOT NULL,
+    "content" text NOT NULL,
+    "embedding" vector (1536),
+    "createdAt" timestamp DEFAULT now() NOT NULL,
+    "updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "resources" (
-	"id" text PRIMARY KEY NOT NULL,
-	"content" text NOT NULL,
-	"createdAt" timestamp DEFAULT now() NOT NULL,
-	"updatedAt" timestamp DEFAULT now() NOT NULL
+    "id" text PRIMARY KEY NOT NULL,
+    "content" text NOT NULL,
+    "createdAt" timestamp DEFAULT now() NOT NULL,
+    "updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 DO $$ BEGIN
