@@ -122,128 +122,123 @@ export default function ConversationPage({
     }
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-[calc(100vh-6rem)]">
             {/* Scrollable conversation */}
-            <div className="flex-1 overflow-y-auto h-[calc(100vh-4rem)]">
-                <Conversation className="relative w-full">
-                    <ConversationContent>
-                        {messages.map((message) => (
-                            <div key={message.id}>
-                                {message.role === 'assistant' &&
-                                    message.parts.filter((part) => part.type === 'source-url')
-                                        .length > 0 && (
-                                        <Sources>
-                                            <SourcesTrigger
-                                                count={
-                                                    message.parts.filter(
-                                                        (part) => part.type === 'source-url'
-                                                    ).length
+            <Conversation className="flex-1 overflow-hidden px-4">
+                <ConversationContent>
+                    {messages.map((message) => (
+                        <div key={message.id}>
+                            {message.role === 'assistant' &&
+                                message.parts.filter((part) => part.type === 'source-url')
+                                    .length > 0 && (
+                                    <Sources>
+                                        <SourcesTrigger
+                                            count={
+                                                message.parts.filter(
+                                                    (part) => part.type === 'source-url'
+                                                ).length
+                                            }
+                                        />
+                                        {message.parts
+                                            .filter((part) => part.type === 'source-url')
+                                            .map((part, i) => (
+                                                <SourcesContent key={`${message.id}-${i}`}>
+                                                    <Source
+                                                        key={`${message.id}-${i}`}
+                                                        href={part.url}
+                                                        title={part.url}
+                                                    />
+                                                </SourcesContent>
+                                            ))}
+                                    </Sources>
+                                )}
+                            {message.parts.map((part, i) => {
+                                switch (part.type) {
+                                    case 'text':
+                                        return (
+                                            <Fragment key={`${message.id}-${i}`}>
+                                                <Message from={message.role}>
+                                                    <MessageContent>
+                                                        <Response>{part.text}</Response>
+                                                    </MessageContent>
+                                                </Message>
+                                                {message.role === 'assistant' &&
+                                                    i === message.parts.length - 1 && (
+                                                        <Actions className="mt-2">
+                                                            <Action
+                                                                onClick={() => regenerate()}
+                                                                label="Retry"
+                                                            >
+                                                                <RefreshCcwIcon className="size-3" />
+                                                            </Action>
+                                                            <Action
+                                                                onClick={() =>
+                                                                    navigator.clipboard.writeText(
+                                                                        part.text
+                                                                    )
+                                                                }
+                                                                label="Copy"
+                                                            >
+                                                                <CopyIcon className="size-3" />
+                                                            </Action>
+                                                        </Actions>
+                                                    )}
+                                            </Fragment>
+                                        );
+                                    case 'reasoning':
+                                        return (
+                                            <Reasoning
+                                                key={`${message.id}-${i}`}
+                                                className="w-full"
+                                                isStreaming={
+                                                    status === 'streaming' &&
+                                                    i === message.parts.length - 1 &&
+                                                    message.id === messages.at(-1)?.id
                                                 }
-                                            />
-                                            {message.parts
-                                                .filter((part) => part.type === 'source-url')
-                                                .map((part, i) => (
-                                                    <SourcesContent key={`${message.id}-${i}`}>
-                                                        <Source
-                                                            key={`${message.id}-${i}`}
-                                                            href={part.url}
-                                                            title={part.url}
-                                                        />
-                                                    </SourcesContent>
-                                                ))}
-                                        </Sources>
-                                    )}
-                                {message.parts.map((part, i) => {
-                                    switch (part.type) {
-                                        case 'text':
-                                            return (
-                                                <Fragment key={`${message.id}-${i}`}>
-                                                    <Message from={message.role}>
-                                                        <MessageContent>
-                                                            <Response>{part.text}</Response>
-                                                        </MessageContent>
-                                                    </Message>
-                                                    {message.role === 'assistant' &&
-                                                        i === message.parts.length - 1 && (
-                                                            <Actions className="mt-2">
-                                                                <Action
-                                                                    onClick={() => regenerate()}
-                                                                    label="Retry"
-                                                                >
-                                                                    <RefreshCcwIcon className="size-3" />
-                                                                </Action>
-                                                                <Action
-                                                                    onClick={() =>
-                                                                        navigator.clipboard.writeText(
-                                                                            part.text
-                                                                        )
-                                                                    }
-                                                                    label="Copy"
-                                                                >
-                                                                    <CopyIcon className="size-3" />
-                                                                </Action>
-                                                            </Actions>
-                                                        )}
-                                                </Fragment>
-                                            );
-                                        case 'reasoning':
-                                            return (
-                                                <Reasoning
-                                                    key={`${message.id}-${i}`}
-                                                    className="w-full"
-                                                    isStreaming={
-                                                        status === 'streaming' &&
-                                                        i === message.parts.length - 1 &&
-                                                        message.id === messages.at(-1)?.id
-                                                    }
-                                                >
-                                                    <ReasoningTrigger />
-                                                    <ReasoningContent>{part.text}</ReasoningContent>
-                                                </Reasoning>
-                                            );
-                                        default:
-                                            return null;
-                                    }
-                                })}
-                            </div>
-                        ))}
-                        {status === 'submitted' && <Shimmer>Thinking</Shimmer>}
-                    </ConversationContent>
-                    <ConversationScrollButton />
-                </Conversation>
-            </div>
-
+                                            >
+                                                <ReasoningTrigger />
+                                                <ReasoningContent>{part.text}</ReasoningContent>
+                                            </Reasoning>
+                                        );
+                                    default:
+                                        return null;
+                                }
+                            })}
+                        </div>
+                    ))}
+                    {status === 'submitted' && <Shimmer>Thinking</Shimmer>}
+                </ConversationContent>
+                <ConversationScrollButton />
+            </Conversation>
             {/* Fixed input at the bottom */}
-            <div className="sticky bottom-0 bg-background px-4 py-3">
-                <PromptInput
-                    onSubmit={handleSubmit}
-                    className="mt-2"
-                    globalDrop
-                    multiple
-                >
-                    <PromptInputBody>
-                        <PromptInputAttachments>
-                            {(attachment) => <PromptInputAttachment data={attachment} />}
-                        </PromptInputAttachments>
-                        <PromptInputTextarea
-                            onChange={(e) => setInput(e.target.value)}
-                            value={input}
-                            placeholder="Type a message..."
-                        />
-                    </PromptInputBody>
-                    <PromptInputFooter>
-                        <PromptInputTools>
-                            <PromptInputActionMenu>
-                                <PromptInputActionMenuTrigger />
-                                <PromptInputActionMenuContent>
-                                    <PromptInputActionAddAttachments />
-                                </PromptInputActionMenuContent>
-                            </PromptInputActionMenu>
-                        </PromptInputTools>
-                        <PromptInputSubmit disabled={!input} status={status} />
-                    </PromptInputFooter>
-                </PromptInput>
-            </div>
+            <PromptInput
+                onSubmit={handleSubmit}
+                className="px-4"
+                globalDrop
+                multiple
+            >
+                <PromptInputBody>
+                    <PromptInputAttachments>
+                        {(attachment) => <PromptInputAttachment data={attachment} />}
+                    </PromptInputAttachments>
+                    <PromptInputTextarea
+                        onChange={(e) => setInput(e.target.value)}
+                        value={input}
+                        placeholder="Type a message..."
+                    />
+                </PromptInputBody>
+                <PromptInputFooter>
+                    <PromptInputTools>
+                        <PromptInputActionMenu>
+                            <PromptInputActionMenuTrigger />
+                            <PromptInputActionMenuContent>
+                                <PromptInputActionAddAttachments />
+                            </PromptInputActionMenuContent>
+                        </PromptInputActionMenu>
+                    </PromptInputTools>
+                    <PromptInputSubmit disabled={!input} status={status} />
+                </PromptInputFooter>
+            </PromptInput>
         </div>
     );
 }
