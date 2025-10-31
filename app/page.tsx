@@ -1,25 +1,20 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { MessageSquarePlus, Sparkles } from 'lucide-react';
+import { useCreateConversation } from '@/hooks/use-queries';
 
 export default function HomePage() {
   const router = useRouter();
+  const createMutation = useCreateConversation();
 
-  const createNewConversation = async () => {
-    try {
-      const response = await fetch('/api/conversations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: 'New Conversation' }),
-      });
-      const data = await response.json();
-      router.push(`/chat/${data.id}`);
-    } catch (error) {
-      console.error('Error creating conversation:', error);
-    }
+  const createNewConversation = () => {
+    createMutation.mutate('New Conversation', {
+      onSuccess: (data) => {
+        router.push(`/chat/${data.id}`);
+      },
+    });
   };
 
   return (

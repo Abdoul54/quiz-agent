@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { AppSidebar } from '@/components/app-sidebar';
 import {
@@ -16,13 +16,14 @@ import {
     BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
 import { Toaster } from './ui/sonner';
+import {
+    useConversations,
+    useCreateConversation,
+    useDeleteConversation,
+    useUpdateConversation
+} from '@/hooks/use-queries';
 
-interface Conversation {
-    id: string;
-    title: string;
-    createdAt: string;
-    updatedAt: string;
-}
+// Removed local interface - using the one from use-queries
 
 export function ChatLayoutWrapper({
     children,
@@ -31,79 +32,43 @@ export function ChatLayoutWrapper({
 }) {
     const router = useRouter();
     const pathname = usePathname();
-    const [conversations, setConversations] = useState<Conversation[]>([]);
-    const [isCreating, setIsCreating] = useState(false);
 
     // Extract conversation ID from pathname
     const currentConversationId = pathname.startsWith('/chat/')
         ? pathname.split('/')[2]
         : null;
 
-    useEffect(() => {
-        loadConversations();
-    }, []);
-
-    const loadConversations = async () => {
-        try {
-            const response = await fetch('/api/conversations');
-            const data = await response.json();
-            setConversations(data);
-        } catch (error) {
-            console.error('Error loading conversations:', error);
-        }
-    };
+    // Use TanStack Query hooks
+    const { data: conversations = [] } = useConversations();
+    const createMutation = useCreateConversation();
+    const deleteMutation = useDeleteConversation();
+    const updateMutation = useUpdateConversation();
 
     const createNewConversation = async () => {
-        setIsCreating(true);
-        try {
-            const response = await fetch('/api/conversations', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: 'New Conversation' }),
-            });
-            const data = await response.json();
-            setConversations([data, ...conversations]);
-            router.push(`/chat/${data.id}`);
-        } catch (error) {
-            console.error('Error creating conversation:', error);
-        } finally {
-            setIsCreating(false);
-        }
+        createMutation.mutate('New Conversation', {
+            onSuccess: (data) => {
+                router.push(`/chat/${data.id}`);
+            },
+        });
     };
 
     const selectConversation = (id: string) => {
         router.push(`/chat/${id}`);
     };
 
-    const deleteConversation = async (id: string) => {
-        try {
-            await fetch(`/api/conversations/${id}`, { method: 'DELETE' });
-            setConversations(conversations.filter((c) => c.id !== id));
-
-            // If deleted conversation is current, redirect to home
-            if (currentConversationId === id) {
-                router.push('/chat');
-            }
-        } catch (error) {
-            console.error('Error deleting conversation:', error);
-        }
+    const handleDeleteConversation = async (id: string) => {
+        deleteMutation.mutate(id, {
+            onSuccess: () => {
+                // If deleted conversation is current, redirect to home
+                if (currentConversationId === id) {
+                    router.push('/');
+                }
+            },
+        });
     };
 
     const editConversation = async (id: string, title: string) => {
-        try {
-            await fetch(`/api/conversations/${id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title }),
-            });
-
-            // Update local state
-            setConversations(
-                conversations.map((c) => (c.id === id ? { ...c, title } : c))
-            );
-        } catch (error) {
-            console.error('Error updating conversation:', error);
-        }
+        updateMutation.mutate({ id, title });
     };
 
     return (
@@ -113,9 +78,9 @@ export function ChatLayoutWrapper({
                 currentConversationId={currentConversationId}
                 onNewConversation={createNewConversation}
                 onSelectConversation={selectConversation}
-                onDeleteConversation={deleteConversation}
+                onDeleteConversation={handleDeleteConversation}
                 onEditConversation={editConversation}
-                isCreating={isCreating}
+                isCreating={createMutation.isPending}
             />
             <SidebarInset>
                 <header
